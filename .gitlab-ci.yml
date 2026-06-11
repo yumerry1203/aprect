@@ -1,0 +1,111 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  FRONT_PRJ: "app"
+  PROJECT_NAME: "platform-ef"
+  PROJECT_DIR_NAME: "platform/ef"
+  FRONT_DIR: "."
+
+  # ef-common 공용 레포 (빌드 시 필요, .gitignore 되어 있음)
+  EF_COMMON_URL: "http://dev.fingate.kr:9418/platform/ef/frontend/ef-common.git"
+
+  # ------------------------------------------------------------
+  # 환경별 완전 분리된 배포 경로
+  # ------------------------------------------------------------
+  DEPLOY_DEV:   "/home/fingate/docker/volumes/${PROJECT_DIR_NAME}-develop/front/${FRONT_PRJ}"
+  DEPLOY_PROD:  "/home/fingate/docker/volumes/${PROJECT_DIR_NAME}/front/${FRONT_PRJ}"
+
+  # ------------------------------------------------------------
+  # 환경별 docker-compose 파일
+  # ------------------------------------------------------------
+  COMPOSE_DEV:   "/home/fingate/docker/containers/${PROJECT_DIR_NAME}/front/docker-compose.develop.yml"
+  COMPOSE_PROD:  "/home/fingate/docker/containers/${PROJECT_DIR_NAME}/front/docker-compose.production.yml"
+
+  # ─────────────────────────────────────────
+  # compose 서비스 이름 (각 compose 파일의 service 이름과 맞춰야 함)
+  # ─────────────────────────────────────────
+  CONTAINER_NAME_DEV:   "$PROJECT_NAME-develop-$FRONT_PRJ"
+  CONTAINER_NAME_PROD:  "$PROJECT_NAME-$FRONT_PRJ"
+
+default:
+  tags: [platform-ef-web]
+  before_script:
+    - echo "Front CI on $(hostname) as $(whoami)"
+    - node -v && npm -v
+    - cd "$FRONT_DIR"
+    - ls -al
+
+# ====================================================================
+# 1) DEVELOP BUILD & DEPLOY (develop:latest)
+# ====================================================================
+build_develop:
+  stage: build
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+      when: manual
+    - when: never
+  script:
+    - git clone -b main "${EF_COMMON_URL}" ef-common
+    - npm ci
+    - npm run build
+    - test -d dist/${FRONT_PRJ} || { echo "dist not found"; exit 1; }
+    - tar -C dist/${FRONT_PRJ} -czf front-dev.tar.gz --exclude-vcs .
+  artifacts:
+    paths: ["front-dev.tar.gz"]
+    expire_in: 1 week
+
+deploy_develop:
+  stage: deploy
+  needs: ["build_develop"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+      when: on_success
+    - when: never
+  script:
+    - mkdir -p "$DEPLOY_DEV"
+    - rm -rf "${DEPLOY_DEV:?}/"*
+    - tar -xzf front-dev.tar.gz -C "$DEPLOY_DEV"
+
+    - docker compose -f "$COMPOSE_DEV" up -d ${CONTAINER_NAME_DEV}
+    - docker compose -f "$COMPOSE_DEV" restart ${CONTAINER_NAME_DEV}
+    - docker logs --tail 50 ${CONTAINER_NAME_DEV} || true
+  environment:
+    name: develop
+
+# ====================================================================
+# 2) PROD (main -> latest)
+# ====================================================================
+build_production:
+  stage: build
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+    - when: never
+  script:
+    - git clone -b main "${EF_COMMON_URL}" ef-common
+    - npm ci
+    - npm run build:prod
+    - tar -C dist/${FRONT_PRJ} -czf front-prod.tar.gz --exclude-vcs .
+  artifacts:
+    paths: ["front-prod.tar.gz"]
+    expire_in: 1 week
+
+deploy_prod:
+  stage: deploy
+  needs: ["build_production"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
+    - when: never
+  script:
+    - mkdir -p "$DEPLOY_PROD"
+    - rm -rf "${DEPLOY_PROD:?}/"*
+    - tar -xzf front-prod.tar.gz -C "$DEPLOY_PROD"
+
+    - docker compose -f "$COMPOSE_PROD" up -d ${CONTAINER_NAME_PROD}
+    - docker compose -f "$COMPOSE_PROD" restart ${CONTAINER_NAME_PROD}
+    - docker logs --tail 50 ${CONTAINER_NAME_PROD} || true
+  environment:
+    name: production

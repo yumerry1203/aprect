@@ -1,0 +1,40 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+*-cwd
+docker/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# TanStack Router
+.tanstack/
+src/routeTree.gen.ts
+
+# ef-common (공용 레포, 프로젝트 내부에서 별도 clone)
+ef-common/
+
+# Agent
+.cursor/
+agent/
+
+# MCP Configuration
+mcp.json

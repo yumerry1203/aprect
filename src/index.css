@@ -1,0 +1,179 @@
+@import '../ef-common/src/styles/variables.css';
+
+/* Typography Styles */
+
+/* Pretendard Font - Regular(400), Medium(500), SemiBold(600) only */
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Pretendard-SemiBold.woff2') format('woff2');
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: #FFFFFF;
+    --foreground: #1A1A1A; 
+    /* --card: #FFFFFF;
+    --card-foreground: #0D0E14; */
+    --popover: #FFFFFF;
+    --popover-foreground: #0D0E14;
+    --primary: #11C5A7;
+    --primary-gradient: linear-gradient(90deg, #19D297 0%, #0DC2F4 100%);
+    --primary-gradient2: linear-gradient(180deg, #19D2970A 0%, #0DC2F40A 48.31%, #FFFFFF0A 96.61%);
+    --primary-foreground: #FFFFFF;
+    --secondary: #00AFDF;
+    --secondary-foreground: #FFFFFF;
+    --muted: #F6F8F9;
+    --muted-foreground: #666;
+    --accent: #E8EDF3;
+    --accent-foreground: #1A1D24;
+    --destructive: #FF453A;
+    --border: #E2E8F0;
+    --border-dark: #1A1A1A;
+    --gray1: #1A1A1A;
+    --gray2: #444444;
+    --gray3: #666666;
+    --gray4: #999999;
+    --green10: #EFFAF9;
+    --green60: #70DCCA;
+    --green80: #41D1B9;
+    --green100: #11C5A7;
+    --blue10: #EBFBFF;
+    --line: #EEE;
+    /* Disabled state */
+    --disabled: #F6F8F9;
+    --disabled-foreground: #999;
+    --disabled-foreground2: #CCC;
+    --disabled-background: #EAECF0;
+    --input: #DDD;
+    --ring: #0D0E14;
+    --radius: 0.8rem;
+    /* Point Colors */
+    --point-success: #40E193;
+    --point-navy: #1C274C;
+    --point-gray: #B9C2CE;
+  }
+
+  /* .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%; 
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 40% 98%;
+    --primary-gradient: linear-gradient(90deg, #19D297 0%, #0DC2F4 100%);
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+  } */
+}
+
+@layer base {
+  html {
+    font-size: 10px; /* 1rem = 10px */
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+/* 
+  Typography는 tailwind.config.js의 fontSize에 정의되어 있습니다.
+  사용법: className="text-title-1", className="text-body-3" 등
+*/
+
+/* 하단 안전 영역 (노치/홈 인디케이터 대응) */
+@layer utilities {
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+}
+
+/* 커스텀 컴포넌트 스타일 (가상 선택자 등) */
+@layer components {
+  /* 예: 체크박스, 스크롤바 등 복잡한 커스텀 스타일이 필요한 경우 여기에 추가 */
+  /* Sonner Toast 너비 조정 */
+  [data-sonner-toaster] [data-sonner-toast] {
+    @apply !w-auto !min-w-max !max-w-max !px-32;
+  }
+
+  /* Calendar Range Styles */
+  td.range-start button,
+  td.range-end button,
+  td.selected-day button {
+    @apply bg-primary-100 text-primary-foreground rounded-full text-body-4;
+  }
+  
+  td.range-middle {
+    @apply !bg-primary-10 text-body-4;
+  }
+  
+  td.range-middle button {
+    @apply !bg-transparent text-foreground;
+  }
+  
+  td.range-start::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 3rem;
+    background-color: rgba(17, 197, 167, 0.1);
+  }
+  
+  td.range-end::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3rem;
+    background-color: rgba(17, 197, 167, 0.1);
+  }
+  
+  td.today-day button {
+    @apply border border-primary-100 rounded-full;
+  }
+}
+

@@ -1,0 +1,1 @@
+export { NotiPage } from './NotiPage'
